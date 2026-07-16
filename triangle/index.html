@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角形的基本性質 · 教學駕駛艙</title>
+<style>
+:root{
+  --board:#26382f; --board2:#1d2c25; --frame:#6b4a2b; --frame2:#4a3016;
+  --chalk:#f4f1e6; --chalk-dim:#cfd8cf; --yellow:#ffe08a; --pink:#ff9db0;
+  --green:#a8e6a1; --blue:#9fd4ff; --line:rgba(244,241,230,.35);
+  --font-hand:"KaiTi","DFKai-SB","STKaiti","Comic Sans MS","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--font-hand);
+  color:var(--chalk);
+  background:
+    radial-gradient(ellipse at 30% 20%, #32483c 0%, rgba(50,72,60,0) 55%),
+    radial-gradient(ellipse at 80% 90%, #223229 0%, rgba(34,50,41,0) 60%),
+    var(--board);
+  min-height:100vh; letter-spacing:.5px;
+}
+/* 粉筆雜訊質感 */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.05;
+  background-image:radial-gradient(circle, #fff 1px, transparent 1.4px);
+  background-size:4px 4px;
+}
+a{color:var(--blue)}
+h1,h2,h3{font-weight:normal; text-shadow:0 0 1px rgba(255,255,255,.4)}
+
+/* ===== 頂部列 ===== */
+header{
+  position:sticky; top:0; z-index:40;
+  background:linear-gradient(180deg,#1b2921,#1b2921 70%, rgba(27,41,33,.85));
+  border-bottom:2px dashed var(--line);
+  padding:10px 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+header .brand{font-size:1.35rem; color:var(--yellow); white-space:nowrap}
+header .brand small{display:block; font-size:.7rem; color:var(--chalk-dim); letter-spacing:2px}
+nav.topnav{display:flex; gap:6px; flex-wrap:wrap; flex:1}
+nav.topnav a{
+  color:var(--chalk); text-decoration:none; font-size:.9rem;
+  padding:5px 10px; border:1px solid transparent; border-radius:16px;
+}
+nav.topnav a:hover{border-color:var(--line); background:rgba(255,255,255,.06)}
+nav.topnav a.active{border-color:var(--yellow); color:var(--yellow)}
+
+.mode-switch{display:flex; align-items:center; gap:8px; font-size:.85rem}
+.toggle{
+  --w:78px; width:var(--w); height:30px; border-radius:20px; cursor:pointer;
+  border:2px solid var(--line); background:rgba(0,0,0,.25); position:relative; flex:0 0 auto;
+}
+.toggle .knob{
+  position:absolute; top:2px; left:2px; width:36px; height:22px; border-radius:14px;
+  background:var(--yellow); color:#1b2921; font-size:.72rem; display:flex; align-items:center; justify-content:center;
+  transition:left .25s; font-weight:bold;
+}
+body.mode-student .toggle .knob{left:38px; background:var(--blue)}
+.mode-label{min-width:56px}
+
+/* ===== 版面 ===== */
+main{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:20px 16px 120px}
+section{margin:34px 0; scroll-margin-top:80px}
+.board-card{
+  background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.12));
+  border:3px solid var(--frame); border-radius:14px;
+  box-shadow:0 0 0 3px var(--frame2), 0 10px 30px rgba(0,0,0,.4);
+  padding:20px; position:relative;
+}
+.sec-title{font-size:1.5rem; color:var(--yellow); margin:0 0 4px}
+.sec-title .num{
+  display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center;
+  border:2px solid var(--yellow); border-radius:50%; margin-right:8px; font-size:1rem;
+}
+.sec-sub{color:var(--chalk-dim); margin:0 0 14px; font-size:.95rem}
+
+/* ===== 首頁 ===== */
+.hero{
+  text-align:center; padding:30px 16px;
+  border:3px solid var(--frame); border-radius:14px; box-shadow:0 0 0 3px var(--frame2);
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.15));
+}
+.hero h1{font-size:2.4rem; margin:.2em 0; color:var(--chalk)}
+.hero .tagline{color:var(--yellow); font-size:1.15rem}
+.hero .cover{max-width:100%; border-radius:10px; margin:16px auto 0; display:block; border:2px solid var(--line)}
+.agenda{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:18px}
+.agenda .chip{
+  border:1px dashed var(--line); border-radius:12px; padding:10px 14px; min-width:150px;
+  background:rgba(0,0,0,.15); cursor:pointer; text-decoration:none; color:var(--chalk);
+}
+.agenda .chip:hover{border-color:var(--yellow)}
+.agenda .chip b{color:var(--yellow); display:block; font-size:1.05rem}
+.agenda .chip small{color:var(--chalk-dim)}
+
+/* ===== 分頁 ===== */
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 14px; border-bottom:2px dashed var(--line); padding-bottom:8px}
+.tabs button{
+  font-family:inherit; color:var(--chalk); background:rgba(0,0,0,.2);
+  border:1px solid var(--line); border-radius:10px 10px 0 0; padding:8px 14px; cursor:pointer; font-size:.95rem;
+}
+.tabs button.active{background:var(--yellow); color:#1b2921; font-weight:bold; border-color:var(--yellow)}
+.panel{display:none; animation:fade .3s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1}}
+
+/* ===== 輪播 ===== */
+.carousel{text-align:center}
+.carousel .stage{position:relative; background:rgba(0,0,0,.25); border-radius:10px; padding:10px; border:1px solid var(--line)}
+.carousel img{max-width:100%; max-height:60vh; border-radius:8px; display:block; margin:0 auto}
+.carousel .ctrls{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px}
+.carousel .ctrls button{
+  font-family:inherit; font-size:1.1rem; color:#1b2921; background:var(--chalk);
+  border:none; border-radius:50%; width:42px; height:42px; cursor:pointer;
+}
+.carousel .ctrls button:hover{background:var(--yellow)}
+.carousel .count{color:var(--chalk-dim); min-width:60px}
+
+/* ===== 互動視覺化 ===== */
+.viz-wrap{display:grid; grid-template-columns:1fr; gap:16px}
+@media(min-width:760px){.viz-wrap.two{grid-template-columns:1.1fr .9fr}}
+.viz-box{background:rgba(0,0,0,.22); border:1px solid var(--line); border-radius:10px; padding:14px}
+.viz-box svg{width:100%; height:auto; touch-action:none; cursor:grab}
+.viz-readout{font-size:1.05rem; margin-top:8px; color:var(--green)}
+.viz-readout b{color:var(--yellow)}
+.controls-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px}
+.controls-row input[type=range]{flex:1; accent-color:var(--yellow)}
+.btn{
+  font-family:inherit; color:#1b2921; background:var(--chalk); border:none; border-radius:8px;
+  padding:7px 14px; cursor:pointer; font-size:.92rem;
+}
+.btn:hover{background:var(--yellow)}
+.btn.ghost{background:transparent; color:var(--chalk); border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--yellow); background:rgba(255,255,255,.05)}
+.chip-toggle{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.chip-toggle button{
+  font-family:inherit; padding:6px 12px; border-radius:16px; cursor:pointer; font-size:.92rem;
+  border:1px solid var(--line); background:rgba(0,0,0,.2); color:var(--chalk);
+}
+.chip-toggle button.on{background:var(--yellow); color:#1b2921; border-color:var(--yellow)}
+.chip-toggle button.bad.on{background:var(--pink)}
+
+/* ===== 形成性評量 ===== */
+.quiz{margin-top:6px}
+.quiz .q{border-top:1px dashed var(--line); padding:14px 0}
+.quiz .q:first-child{border-top:none}
+.quiz .qtext{font-size:1.05rem; margin-bottom:10px}
+.quiz .qtext b{color:var(--yellow)}
+.quiz .opts{display:grid; gap:8px}
+.quiz .opts button{
+  text-align:left; font-family:inherit; color:var(--chalk); background:rgba(0,0,0,.2);
+  border:1px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; font-size:.95rem;
+}
+.quiz .opts button:hover{border-color:var(--yellow)}
+.quiz .opts button.correct{background:rgba(168,230,161,.25); border-color:var(--green); color:#eaffe6}
+.quiz .opts button.wrong{background:rgba(255,157,176,.2); border-color:var(--pink)}
+.quiz .opts button:disabled{cursor:default; opacity:.85}
+.quiz .explain{
+  margin-top:10px; padding:10px 14px; border-left:3px solid var(--yellow);
+  background:rgba(255,224,138,.08); border-radius:0 8px 8px 0; display:none; font-size:.95rem; color:var(--chalk-dim);
+}
+.quiz .explain.show{display:block}
+.quiz .explain b{color:var(--green)}
+
+/* 教師/學生 顯示控制 */
+.teacher-note{
+  display:none; margin-top:12px; padding:12px 16px; border:1px dashed var(--yellow); border-radius:10px;
+  background:rgba(255,224,138,.06);
+}
+body.mode-teacher .teacher-note{display:block}
+.teacher-note .lbl{color:var(--yellow); font-size:.8rem; letter-spacing:2px}
+.student-hint{display:none; font-size:.82rem; color:var(--chalk-dim); margin-top:6px}
+body.mode-student .student-hint{display:block}
+
+/* ===== 資訊圖表 ===== */
+.info-card{background:rgba(0,0,0,.22); border:1px solid var(--line); border-radius:10px; padding:16px}
+.info-card img{max-width:100%; border-radius:8px; display:block; margin:0 auto}
+.info-grid{display:grid; grid-template-columns:1fr; gap:14px}
+@media(min-width:720px){.info-grid.two{grid-template-columns:1fr 1fr}}
+.info-list{list-style:none; padding:0; margin:10px 0 0}
+.info-list li{padding:6px 0 6px 24px; position:relative; color:var(--chalk)}
+.info-list li::before{content:"✎"; position:absolute; left:0; color:var(--yellow)}
+.badge{display:inline-block; font-size:.72rem; padding:2px 8px; border-radius:10px; border:1px solid var(--line); color:var(--chalk-dim); margin-left:8px}
+
+/* ===== 影片 ===== */
+.video-grid{display:grid; grid-template-columns:1fr; gap:18px}
+@media(min-width:820px){.video-grid{grid-template-columns:1fr 1fr}}
+.video-box video, .video-box iframe{width:100%; aspect-ratio:16/9; border-radius:10px; border:1px solid var(--line); background:#000}
+.yt-placeholder{
+  aspect-ratio:16/9; border:2px dashed var(--yellow); border-radius:10px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; color:var(--chalk-dim); gap:8px; background:rgba(0,0,0,.2); padding:16px;
+}
+.yt-placeholder .big{font-size:2.4rem}
+.yt-facade{position:relative; width:100%; aspect-ratio:16/9; border-radius:10px; border:1px solid var(--line);
+  background-size:cover; background-position:center; background-color:#000; cursor:pointer; overflow:hidden; padding:0;
+  display:flex; align-items:center; justify-content:center; font-family:inherit}
+.yt-facade::after{content:""; position:absolute; inset:0; background:rgba(0,0,0,.18); transition:background .2s}
+.yt-facade:hover::after{background:rgba(0,0,0,.30)}
+/* YouTube 官方風格播放鍵 */
+.yt-facade .yt-play{position:relative; z-index:1; width:68px; height:48px; border-radius:14px;
+  background:rgba(33,33,33,.82); box-shadow:0 2px 10px rgba(0,0,0,.5); transition:background .2s}
+.yt-facade:hover .yt-play{background:#f00}
+.yt-facade .yt-play::before{content:""; position:absolute; top:50%; left:50%;
+  transform:translate(-38%,-50%); border-style:solid; border-width:11px 0 11px 19px;
+  border-color:transparent transparent transparent #fff}
+.yt-facade .yt-title{position:absolute; top:0; left:0; right:0; z-index:1; color:#fff; text-align:left;
+  font-size:.95rem; line-height:1.35; padding:12px 14px 22px;
+  background:linear-gradient(180deg,rgba(0,0,0,.78),rgba(0,0,0,0)); text-shadow:0 1px 2px rgba(0,0,0,.6);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.yt-facade .yt-tag{position:absolute; bottom:10px; z-index:1; color:#fff; font-size:.8rem;
+  background:rgba(0,0,0,.55); padding:3px 12px; border-radius:12px}
+
+/* ===== 右側浮動工具面板 ===== */
+.dock{position:fixed; right:14px; top:50%; transform:translateY(-50%); z-index:45; display:flex; flex-direction:column; gap:10px}
+.dock button{
+  width:56px; height:56px; border-radius:16px; border:2px solid var(--frame); cursor:pointer;
+  background:linear-gradient(180deg,#33493d,#223229); color:var(--chalk); font-size:1.5rem;
+  box-shadow:0 4px 12px rgba(0,0,0,.4); font-family:inherit;
+}
+.dock button:hover{border-color:var(--yellow)}
+.dock button small{display:block; font-size:.55rem; letter-spacing:1px; color:var(--chalk-dim)}
+.tool-panel{
+  position:fixed; right:80px; top:50%; transform:translateY(-50%); z-index:46; width:300px; max-width:88vw;
+  background:linear-gradient(180deg,#283a30,#1d2c25); border:3px solid var(--frame); border-radius:14px;
+  box-shadow:0 0 0 3px var(--frame2),0 14px 40px rgba(0,0,0,.5); padding:16px; display:none;
+}
+.tool-panel.open{display:block}
+.tool-panel h3{margin:0 0 12px; color:var(--yellow); font-size:1.15rem; display:flex; justify-content:space-between; align-items:center}
+.tool-panel h3 .x{cursor:pointer; color:var(--chalk-dim); font-size:1.2rem}
+.tool-panel textarea, .tool-panel input[type=number]{
+  width:100%; font-family:inherit; background:rgba(0,0,0,.3); color:var(--chalk); border:1px solid var(--line);
+  border-radius:8px; padding:8px; font-size:.95rem;
+}
+.draw-result{font-size:2.6rem; text-align:center; color:var(--yellow); min-height:60px; margin:10px 0; text-shadow:0 0 8px rgba(255,224,138,.4)}
+.timer-display{font-size:3rem; text-align:center; color:var(--green); margin:8px 0; letter-spacing:3px}
+.timer-display.warn{color:var(--pink)}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.row .btn{flex:1}
+.small-note{font-size:.78rem; color:var(--chalk-dim); margin-top:8px}
+.drawn-list{font-size:.85rem; color:var(--chalk-dim); margin-top:8px; max-height:80px; overflow:auto}
+
+/* ===== 畫筆畫布 ===== */
+#penCanvas{position:fixed; inset:0; z-index:47; display:none; cursor:crosshair; touch-action:none}
+body.pen-active #penCanvas{display:block}
+.pen-toolbar{
+  position:fixed; top:70px; left:50%; transform:translateX(-50%); z-index:48; display:none;
+  gap:8px; align-items:center; background:rgba(20,30,25,.95); border:2px solid var(--frame);
+  border-radius:14px; padding:8px 12px; box-shadow:0 6px 20px rgba(0,0,0,.5); flex-wrap:wrap; justify-content:center;
+}
+body.pen-active .pen-toolbar{display:flex}
+.pen-toolbar .swatch{width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.3); cursor:pointer}
+.pen-toolbar .swatch.sel{border-color:#fff; transform:scale(1.15)}
+
+footer{position:relative; z-index:1; text-align:center; color:var(--chalk-dim); font-size:.82rem; padding:24px}
+.hidden{display:none!important}
+</style>
+</head>
+<body class="mode-teacher">
+
+<header>
+  <div class="brand">三角形的基本性質<small>教學駕駛艙 · EP06</small></div>
+  <nav class="topnav" id="topnav">
+    <a href="#hero">首頁</a>
+    <a href="#t1">①全等判定</a>
+    <a href="#t2">②等腰正三角形</a>
+    <a href="#t3">③垂直平分線</a>
+    <a href="#t4">④角平分線</a>
+    <a href="#t5">⑤尺規作圖</a>
+    <a href="#video">影片</a>
+    <a href="#wrapup">考前叮嚀</a>
+  </nav>
+  <div class="mode-switch">
+    <span class="mode-label" id="modeLabel">教師模式</span>
+    <div class="toggle" id="modeToggle" title="切換教師/學生模式"><div class="knob" id="modeKnob">教師</div></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 首頁 ============ -->
+  <section id="hero">
+    <div class="hero">
+      <div class="tagline">國中數學核心觀念複習</div>
+      <h1>破解三角形的奧祕</h1>
+      <div class="tagline">全等 · 性質 · 平分線 · 尺規作圖</div>
+      <img class="cover" src="assets/slides/slide-01.png" alt="封面">
+      <div class="agenda">
+        <a class="chip" href="#t1"><b>① 全等判定</b><small>SSS·SAS·ASA·AAS·RHS</small></a>
+        <a class="chip" href="#t2"><b>② 等腰正三角形</b><small>底角相等·三線合一</small></a>
+        <a class="chip" href="#t3"><b>③ 垂直平分線</b><small>到兩端點等距</small></a>
+        <a class="chip" href="#t4"><b>④ 角平分線</b><small>到兩邊等距</small></a>
+        <a class="chip" href="#t5"><b>⑤ 尺規作圖</b><small>直尺＋圓規</small></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 重點 1 全等判定 ============ -->
+  <section id="t1"><div class="board-card">
+    <h2 class="sec-title"><span class="num">1</span>三角形全等判定</h2>
+    <p class="sec-sub">五大判定法 SSS · SAS · ASA · AAS · RHS，以及最愛考的陷阱 AAA、SSA。</p>
+    <div class="tabs" data-tabs>
+      <button class="active" data-tab="s1a">📽 簡報輪播</button>
+      <button data-tab="s1b">🧩 互動＋評量</button>
+      <button data-tab="s1c">📊 資訊圖表</button>
+    </div>
+
+    <div class="panel active" id="s1a"><div class="carousel" data-slides="3,4,5,12,13"></div></div>
+
+    <div class="panel" id="s1b">
+      <div class="viz-box">
+        <p>點選判定法，看看它<b style="color:var(--green)">能不能</b>保證兩三角形全等：</p>
+        <div class="chip-toggle" id="cong-chips">
+          <button data-k="SSS">SSS</button>
+          <button data-k="SAS">SAS</button>
+          <button data-k="ASA">ASA</button>
+          <button data-k="AAS">AAS</button>
+          <button data-k="RHS">RHS</button>
+          <button data-k="AAA" class="bad">AAA</button>
+          <button data-k="SSA" class="bad">SSA</button>
+        </div>
+        <div class="viz-readout" id="cong-readout">👆 選一個判定法看說明</div>
+      </div>
+      <div class="quiz" data-quiz="q1"></div>
+      <div class="teacher-note"><span class="lbl">教師提示</span><br>
+        引導學生辨識「AAA 只保證相似、SSA 可能畫出兩種三角形」。RHS 是 SSA 在「直角」下的特例，可用畢氏定理補出第三邊 → 化為 SSS。</div>
+    </div>
+
+    <div class="panel" id="s1c">
+      <div class="info-card">
+        <img src="assets/資訊圖表1_三角形全等判定.png" alt="三角形全等判定資訊圖表">
+        <p class="small-note">來源：NotebookLM 依教材自動生成的資訊圖表。</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ============ 重點 2 等腰正三角形 ============ -->
+  <section id="t2"><div class="board-card">
+    <h2 class="sec-title"><span class="num">2</span>等腰與正三角形的性質</h2>
+    <p class="sec-sub">兩底角相等、頂角平分線＝底邊中線＝底邊上的高（三線合一）。</p>
+    <div class="tabs" data-tabs>
+      <button class="active" data-tab="s2a">📽 簡報輪播</button>
+      <button data-tab="s2b">🧩 互動＋評量</button>
+      <button data-tab="s2c">📊 資訊圖表</button>
+    </div>
+
+    <div class="panel active" id="s2a"><div class="carousel" data-slides="6"></div></div>
+
+    <div class="panel" id="s2b">
+      <div class="viz-wrap two">
+        <div class="viz-box">
+          <svg id="iso-svg" viewBox="0 0 400 300">
+            <line x1="200" y1="40" x2="200" y2="270" stroke="var(--line)" stroke-width="1" stroke-dasharray="5 5" id="iso-median"/>
+            <polygon id="iso-tri" points="200,40 60,250 340,250" fill="rgba(159,212,255,.08)" stroke="var(--chalk)" stroke-width="2.5"/>
+            <text id="iso-apex" x="200" y="32" fill="var(--yellow)" font-size="16" text-anchor="middle">頂角</text>
+            <text id="iso-bl" x="46" y="270" fill="var(--green)" font-size="15" text-anchor="middle">底角</text>
+            <text id="iso-br" x="354" y="270" fill="var(--green)" font-size="15" text-anchor="middle">底角</text>
+          </svg>
+          <div class="controls-row">
+            <span>頂角</span>
+            <input type="range" id="iso-range" min="20" max="140" value="40">
+            <button class="btn" id="iso-eq">正三角形</button>
+          </div>
+          <div class="viz-readout" id="iso-readout"></div>
+        </div>
+        <div class="viz-box">
+          <b style="color:var(--yellow)">動手觀察</b>
+          <ul class="info-list">
+            <li>拖動滑桿改變頂角，兩個底角永遠<b>相等</b>。</li>
+            <li>頂角＋兩底角 = 180°，所以底角 =(180°−頂角)÷2。</li>
+            <li>頂角 60° 時 → 三個角都 60° → <b>正三角形</b>。</li>
+            <li>虛線是「三線合一」：頂角平分線、底邊中線、底邊上的高。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quiz" data-quiz="q2"></div>
+      <div class="teacher-note"><span class="lbl">教師提示</span><br>
+        可先問學生「頂角變大，底角會怎樣？」再拖滑桿驗證，建立「和為 180°」的直覺。</div>
+    </div>
+
+    <div class="panel" id="s2c"><div id="info2"></div></div>
+  </div></section>
+
+  <!-- ============ 重點 3 垂直平分線 ============ -->
+  <section id="t3"><div class="board-card">
+    <h2 class="sec-title"><span class="num">3</span>垂直平分線（中垂線）</h2>
+    <p class="sec-sub">中垂線上任一點，到線段<b>兩端點</b>的距離必定相等（PA = PB）。</p>
+    <div class="tabs" data-tabs>
+      <button class="active" data-tab="s3a">📽 簡報輪播</button>
+      <button data-tab="s3b">🧩 互動＋評量</button>
+      <button data-tab="s3c">📊 資訊圖表</button>
+    </div>
+
+    <div class="panel active" id="s3a"><div class="carousel" data-slides="7,9"></div></div>
+
+    <div class="panel" id="s3b">
+      <div class="viz-wrap two">
+        <div class="viz-box">
+          <svg id="pb-svg" viewBox="0 0 400 300">
+            <line x1="200" y1="30" x2="200" y2="260" stroke="var(--yellow)" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <line x1="80" y1="220" x2="320" y2="220" stroke="var(--chalk)" stroke-width="3"/>
+            <rect x="192" y="212" width="8" height="8" fill="none" stroke="var(--yellow)" stroke-width="1.5"/>
+            <line id="pb-pa" x1="200" y1="90" x2="80" y2="220" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 4"/>
+            <line id="pb-pb" x1="200" y1="90" x2="320" y2="220" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="80" cy="220" r="5" fill="var(--chalk)"/><text x="70" y="242" fill="var(--chalk)" font-size="15">A</text>
+            <circle cx="320" cy="220" r="5" fill="var(--chalk)"/><text x="322" y="242" fill="var(--chalk)" font-size="15">B</text>
+            <circle cx="200" cy="220" r="4" fill="var(--yellow)"/><text x="204" y="240" fill="var(--yellow)" font-size="14">M</text>
+            <circle id="pb-p" cx="200" cy="90" r="9" fill="var(--pink)" stroke="#fff" stroke-width="2"/>
+            <text id="pb-plabel" x="210" y="86" fill="var(--pink)" font-size="15">P</text>
+          </svg>
+          <p class="student-hint">👆 上下拖動粉紅色的 P 點</p>
+          <div class="viz-readout" id="pb-readout"></div>
+        </div>
+        <div class="viz-box">
+          <b style="color:var(--yellow)">為什麼會相等？</b>
+          <ul class="info-list">
+            <li>M 是 AB 中點 → AM = BM。</li>
+            <li>PM 是共用邊，且 ∠PMA =∠PMB = 90°。</li>
+            <li>由 <b>SAS</b> 得 △PMA ≅ △PMB → 所以 PA = PB。</li>
+            <li>不管 P 拖到多高，PA 永遠等於 PB！</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quiz" data-quiz="q3"></div>
+      <div class="teacher-note"><span class="lbl">教師提示</span><br>
+        這是重點 1「SAS 全等」的直接應用，可回扣前面判定法，讓學生看見觀念的連結。</div>
+    </div>
+
+    <div class="panel" id="s3c"><div id="info3"></div></div>
+  </div></section>
+
+  <!-- ============ 重點 4 角平分線 ============ -->
+  <section id="t4"><div class="board-card">
+    <h2 class="sec-title"><span class="num">4</span>角平分線</h2>
+    <p class="sec-sub">角平分線上任一點，到角的<b>兩邊</b>的垂直距離必定相等。</p>
+    <div class="tabs" data-tabs>
+      <button class="active" data-tab="s4a">📽 簡報輪播</button>
+      <button data-tab="s4b">🧩 互動＋評量</button>
+      <button data-tab="s4c">📊 資訊圖表</button>
+    </div>
+
+    <div class="panel active" id="s4a"><div class="carousel" data-slides="8,9"></div></div>
+
+    <div class="panel" id="s4b">
+      <div class="viz-wrap two">
+        <div class="viz-box">
+          <svg id="ab-svg" viewBox="0 0 400 300">
+            <line x1="60" y1="150" x2="380" y2="60" stroke="var(--chalk)" stroke-width="3"/>
+            <line x1="60" y1="150" x2="380" y2="240" stroke="var(--chalk)" stroke-width="3"/>
+            <line x1="60" y1="150" x2="390" y2="150" stroke="var(--yellow)" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <circle cx="60" cy="150" r="5" fill="var(--chalk)"/><text x="42" y="155" fill="var(--chalk)" font-size="15">O</text>
+            <line id="ab-d1" x1="220" y1="150" x2="220" y2="100" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 4"/>
+            <line id="ab-d2" x1="220" y1="150" x2="220" y2="200" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle id="ab-p" cx="220" cy="150" r="9" fill="var(--pink)" stroke="#fff" stroke-width="2"/>
+            <text x="216" y="142" fill="var(--pink)" font-size="15">P</text>
+          </svg>
+          <p class="student-hint">👆 沿黃色平分線左右拖動 P 點</p>
+          <div class="viz-readout" id="ab-readout"></div>
+        </div>
+        <div class="viz-box">
+          <b style="color:var(--yellow)">重要提醒</b>
+          <ul class="info-list">
+            <li>「距離」指的一定是<b>垂直距離</b>（要有直角記號）。</li>
+            <li>綠色兩段是 P 到上下兩邊的垂直距離，永遠相等。</li>
+            <li>證明用 <b>AAS</b> 全等（兩直角＋公用邊 OP＋平分的角）。</li>
+            <li>與中垂線對照：中垂線管「線段兩端點」，角平分線管「角的兩邊」。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quiz" data-quiz="q4"></div>
+      <div class="teacher-note"><span class="lbl">教師提示</span><br>
+        最常見錯誤是把「距離」當成斜線量。務必強調垂直記號，並與重點 3 做對照表整理。</div>
+    </div>
+
+    <div class="panel" id="s4c"><div id="info4"></div></div>
+  </div></section>
+
+  <!-- ============ 重點 5 尺規作圖 ============ -->
+  <section id="t5"><div class="board-card">
+    <h2 class="sec-title"><span class="num">5</span>尺規作圖</h2>
+    <p class="sec-sub">只用「沒有刻度的直尺」與「圓規」，作出中垂線。跟著步驟動手畫！</p>
+    <div class="tabs" data-tabs>
+      <button class="active" data-tab="s5a">📽 簡報輪播</button>
+      <button data-tab="s5b">🧩 互動＋評量</button>
+      <button data-tab="s5c">📊 資訊圖表</button>
+    </div>
+
+    <div class="panel active" id="s5a"><div class="carousel" data-slides="10,11"></div></div>
+
+    <div class="panel" id="s5b">
+      <div class="viz-wrap two">
+        <div class="viz-box">
+          <svg id="cn-svg" viewBox="0 0 400 360">
+            <line x1="80" y1="180" x2="320" y2="180" stroke="var(--chalk)" stroke-width="3"/>
+            <circle cx="80" cy="180" r="5" fill="var(--chalk)"/><text x="66" y="172" fill="var(--chalk)" font-size="15">A</text>
+            <circle cx="320" cy="180" r="5" fill="var(--chalk)"/><text x="326" y="172" fill="var(--chalk)" font-size="15">B</text>
+            <circle id="cn-arcA" cx="80" cy="180" r="170" fill="none" stroke="var(--pink)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
+            <circle id="cn-arcB" cx="320" cy="180" r="170" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 6" opacity="0"/>
+            <line id="cn-line" x1="200" y1="40" x2="200" y2="320" stroke="var(--yellow)" stroke-width="2.4" opacity="0"/>
+            <circle id="cn-i1" cx="200" cy="59" r="4.5" fill="var(--yellow)" opacity="0"/>
+            <circle id="cn-i2" cx="200" cy="301" r="4.5" fill="var(--yellow)" opacity="0"/>
+          </svg>
+          <div class="controls-row">
+            <button class="btn" id="cn-next">下一步 ▶</button>
+            <button class="btn ghost" id="cn-reset">重來</button>
+          </div>
+          <div class="viz-readout" id="cn-readout">步驟 0／3：準備線段 AB</div>
+        </div>
+        <div class="viz-box">
+          <b style="color:var(--yellow)">作圖三步驟</b>
+          <ul class="info-list">
+            <li><b>步驟 1</b>：以 A 為圓心，取「大於 AB 一半」的長度為半徑畫弧。</li>
+            <li><b>步驟 2</b>：以 B 為圓心，用<b>相同半徑</b>畫弧，與前一弧交於上下兩點。</li>
+            <li><b>步驟 3</b>：用直尺連接兩交點，即為 AB 的中垂線。</li>
+            <li class="student-hint">半徑一定要大於一半，兩弧才會相交喔！</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quiz" data-quiz="q5"></div>
+      <div class="teacher-note"><span class="lbl">教師提示</span><br>
+        兩交點到 A、B 皆等距（半徑相同），所以連線必為中垂線 → 回扣重點 3 的性質。</div>
+    </div>
+
+    <div class="panel" id="s5c"><div id="info5"></div></div>
+  </div></section>
+
+  <!-- ============ 影片 ============ -->
+  <section id="video"><div class="board-card">
+    <h2 class="sec-title">🎬 教學影片</h2>
+    <p class="sec-sub">老師自選的 YouTube 教學影片。</p>
+    <div class="video-grid" style="grid-template-columns:1fr; max-width:760px; margin:0 auto">
+      <div class="video-box">
+        <b style="color:var(--yellow)">教學影片（YouTube）</b>
+        <div id="ytSlot"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- ============ 考前叮嚀 ============ -->
+  <section id="wrapup"><div class="board-card">
+    <h2 class="sec-title">⚠️ 考前避坑 & 結業</h2>
+    <p class="sec-sub">老師最想提醒的常見陷阱，複習完就恭喜成為三角形大師！</p>
+    <div class="carousel" data-slides="14,15"></div>
+  </div></section>
+</main>
+
+<!-- ============ 右側浮動工具面板 ============ -->
+<div class="dock">
+  <button id="btn-draw" title="抽籤">🎲<small>抽籤</small></button>
+  <button id="btn-timer" title="計時器">⏱️<small>計時</small></button>
+  <button id="btn-pen" title="畫筆">✏️<small>畫筆</small></button>
+</div>
+
+<div class="tool-panel" id="panel-draw">
+  <h3>🎲 隨機抽籤 <span class="x" data-close>✕</span></h3>
+  <div class="draw-result" id="drawResult">—</div>
+  <label class="small-note">名單（每行一個，預設座號 1–30）</label>
+  <textarea id="drawList" rows="4"></textarea>
+  <label class="small-note"><input type="checkbox" id="drawUnique" checked> 抽過不重複</label>
+  <div class="row">
+    <button class="btn" id="drawGo">抽！</button>
+    <button class="btn ghost" id="drawReset">重設</button>
+  </div>
+  <div class="drawn-list" id="drawnList"></div>
+</div>
+
+<div class="tool-panel" id="panel-timer">
+  <h3>⏱️ 倒數計時 <span class="x" data-close>✕</span></h3>
+  <div class="timer-display" id="timerDisplay">05:00</div>
+  <div class="row">
+    <input type="number" id="timerMin" min="0" max="99" value="5" title="分"> :
+    <input type="number" id="timerSec" min="0" max="59" value="0" title="秒">
+  </div>
+  <div class="row">
+    <button class="btn" id="timerStart">開始</button>
+    <button class="btn ghost" id="timerPause">暫停</button>
+    <button class="btn ghost" id="timerReset">歸零</button>
+  </div>
+  <div class="row">
+    <button class="btn ghost" data-add="60">＋1 分</button>
+    <button class="btn ghost" data-add="300">＋5 分</button>
+    <button class="btn ghost" data-add="30">＋30 秒</button>
+  </div>
+  <p class="small-note">時間到會有提示音。</p>
+</div>
+
+<canvas id="penCanvas"></canvas>
+<div class="pen-toolbar" id="penToolbar">
+  <span style="color:var(--chalk-dim);font-size:.8rem">粉筆：</span>
+  <span class="swatch sel" style="background:#f4f1e6" data-color="#f4f1e6"></span>
+  <span class="swatch" style="background:#ffe08a" data-color="#ffe08a"></span>
+  <span class="swatch" style="background:#ff9db0" data-color="#ff9db0"></span>
+  <span class="swatch" style="background:#a8e6a1" data-color="#a8e6a1"></span>
+  <button class="btn ghost" id="penErase">橡皮擦</button>
+  <button class="btn ghost" id="penClear">清除</button>
+  <button class="btn" id="penClose">關閉畫筆</button>
+</div>
+
+<footer>三角形的基本性質 · 教學駕駛艙 ｜ 素材由 NotebookLM 生成，介面由 Claude Code 打造 · EP06</footer>
+
+<script>
+/* ========== 教學影片 YouTube 網址（老師之後填入）========== */
+const YOUTUBE_URL = "https://youtu.be/UNgD-hp9m2k"; // 例如 "https://www.youtube.com/watch?v=xxxxxxxxxxx"
+const YOUTUBE_TITLE = ""; // 留空 → 自動抓取影片標題；想自訂就填在這裡
+
+/* ========== 分頁切換 ========== */
+document.querySelectorAll('[data-tabs]').forEach(bar=>{
+  bar.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      bar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const card=bar.closest('.board-card');
+      card.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      card.querySelector('#'+btn.dataset.tab).classList.add('active');
+    });
+  });
+});
+
+/* ========== 簡報輪播 ========== */
+document.querySelectorAll('.carousel').forEach(car=>{
+  const nums=car.dataset.slides.split(',').map(n=>n.trim());
+  let i=0;
+  car.innerHTML=`
+    <div class="stage"><img alt="簡報"></div>
+    <div class="ctrls">
+      <button data-p>◀</button>
+      <span class="count"></span>
+      <button data-n>▶</button>
+    </div>`;
+  const img=car.querySelector('img'), cnt=car.querySelector('.count');
+  const show=()=>{
+    const n=nums[i].padStart(2,'0');
+    img.src=`assets/slides/slide-${n}.png`;
+    cnt.textContent=`${i+1} / ${nums.length}`;
+  };
+  car.querySelector('[data-p]').onclick=()=>{i=(i-1+nums.length)%nums.length;show();};
+  car.querySelector('[data-n]').onclick=()=>{i=(i+1)%nums.length;show();};
+  show();
+});
+
+/* ========== 形成性評量資料 ========== */
+const QUIZZES={
+  q1:[{
+    q:'已知 P 在直線 L 上，PB⊥L、PC⊥AC，且 AB = AC。要證明 △ABP ≅ △ACP，是根據哪一種全等性質？',
+    opts:['(A) RHS','(B) ASA','(C) SAS','(D) AAS'], ans:0,
+    ex:'兩個都是直角三角形（直角）、共用斜邊 AP（斜邊）、又 AB = AC（一股），符合 RHS。'
+  },{
+    q:'下列哪一組條件「不能」保證兩個三角形一定全等？',
+    opts:['SSS','SAS','AAA','ASA'], ans:2,
+    ex:'AAA 只能保證「相似」，形狀相同但大小可能不同，像放大鏡下的三角形。'
+  }],
+  q2:[{
+    q:'一個等腰三角形的頂角是 80°，那麼它的每個底角是幾度？',
+    opts:['40°','50°','60°','80°'], ans:1,
+    ex:'底角 =(180° − 80°) ÷ 2 = 50°。'
+  }],
+  q3:[{
+    q:'線段 AB 的中垂線上有一點 P，下列何者一定成立？',
+    opts:['PA = PB','PA = AB','P 是 AB 中點','PA ⊥ PB'], ans:0,
+    ex:'中垂線上任一點到「兩端點」距離相等，所以 PA = PB。'
+  }],
+  q4:[{
+    q:'角平分線上任一點 P，到這個角「兩邊」的哪一種距離相等？',
+    opts:['水平距離','垂直距離','到頂點的距離','斜線距離'], ans:1,
+    ex:'角平分線的性質指的是「垂直距離」相等，要畫出直角記號。'
+  }],
+  q5:[{
+    q:'用尺規作 AB 的中垂線時，圓規半徑必須符合什麼條件？',
+    opts:['等於 AB','大於 AB 的一半','小於 AB 的一半','任意皆可'], ans:1,
+    ex:'半徑要「大於 AB 的一半」，以 A、B 為圓心的兩弧才會相交出兩個點。'
+  }]
+};
+function buildQuiz(container){
+  const key=container.dataset.quiz;
+  (QUIZZES[key]||[]).forEach((item,qi)=>{
+    const q=document.createElement('div'); q.className='q';
+    q.innerHTML=`<div class="qtext"><b>Q${qi+1}.</b> ${item.q}</div>`;
+    const opts=document.createElement('div'); opts.className='opts';
+    item.opts.forEach((o,oi)=>{
+      const b=document.createElement('button'); b.textContent=o;
+      b.onclick=()=>{
+        opts.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(oi===item.ans){b.classList.add('correct');}
+        else{b.classList.add('wrong'); opts.children[item.ans].classList.add('correct');}
+        ex.classList.add('show');
+      };
+      opts.appendChild(b);
+    });
+    const ex=document.createElement('div'); ex.className='explain';
+    ex.innerHTML=`<b>解析：</b>${item.ex}`;
+    q.appendChild(opts); q.appendChild(ex);
+    q.dataset.ans=item.ans;
+    container.appendChild(q);
+  });
+}
+document.querySelectorAll('[data-quiz]').forEach(buildQuiz);
+
+/* 教師模式：直接顯示正解與解析；學生模式：作答後才顯示 */
+function applyModeToQuiz(){
+  const teacher=document.body.classList.contains('mode-teacher');
+  document.querySelectorAll('.quiz .q').forEach(q=>{
+    const ans=+q.dataset.ans;
+    const opts=q.querySelectorAll('.opts button');
+    const ex=q.querySelector('.explain');
+    if(teacher){
+      opts.forEach((b,i)=>{b.disabled=true; b.classList.toggle('correct',i===ans); if(i!==ans)b.classList.remove('wrong');});
+      ex.classList.add('show');
+    }else{
+      opts.forEach(b=>{b.disabled=false; b.classList.remove('correct','wrong');});
+      ex.classList.remove('show');
+    }
+  });
+}
+
+/* ========== 資訊圖表卡（重點 2–5，本地粉筆繪製）========== */
+const INFO={
+  info2:{t:'等腰 & 正三角形 重點卡',rows:[
+    ['等腰三角形','兩腰相等 → 兩底角相等'],
+    ['三線合一','頂角平分線 = 底邊中線 = 底邊上的高'],
+    ['角度關係','底角 =(180° − 頂角) ÷ 2'],
+    ['正三角形','三邊相等、三角皆 60°，有三條對稱軸']
+  ]},
+  info3:{t:'垂直平分線（中垂線）重點卡',rows:[
+    ['定義','通過線段中點且垂直於線段的直線'],
+    ['核心性質','線上任一點到「兩端點」距離相等（PA = PB）'],
+    ['證明依據','SAS 全等（AM=BM、PM 共用、皆 90°）'],
+    ['應用','三角形三邊中垂線交於「外心」']
+  ]},
+  info4:{t:'角平分線 重點卡',rows:[
+    ['定義','把一個角分成兩個相等角的射線'],
+    ['核心性質','線上任一點到「角兩邊」的垂直距離相等'],
+    ['證明依據','AAS 全等（兩直角＋公用邊＋平分角）'],
+    ['應用','三角形三內角平分線交於「內心」']
+  ]},
+  info5:{t:'尺規作圖 重點卡',rows:[
+    ['工具','沒有刻度的直尺 + 圓規（不能量長度）'],
+    ['作中垂線','A、B 為圓心，>半徑一半，畫弧交兩點後連線'],
+    ['關鍵','兩弧半徑相同 → 交點到 A、B 等距'],
+    ['延伸','同法可作角平分線、過線外一點作垂線']
+  ]}
+};
+Object.entries(INFO).forEach(([id,data])=>{
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML=`<div class="info-card">
+    <b style="color:var(--yellow);font-size:1.1rem">✎ ${data.t}</b>
+    <span class="badge">本地粉筆繪製</span>
+    <ul class="info-list">${data.rows.map(r=>`<li><b>${r[0]}：</b>${r[1]}</li>`).join('')}</ul>
+    <p class="small-note">＊NotebookLM 版資訊圖表配額恢復後可再替換此卡。</p>
+  </div>`;
+});
+
+/* ========== 互動 1：全等判定探索 ========== */
+(function(){
+  const box=document.getElementById('cong-chips');
+  const read=document.getElementById('cong-readout');
+  if(!box)return;
+  const DESC={
+    SSS:['✓ 可判定全等','三邊對應相等（Side-Side-Side）。三邊都固定，三角形唯一確定。'],
+    SAS:['✓ 可判定全等','兩邊及其「夾角」對應相等（Side-Angle-Side）。'],
+    ASA:['✓ 可判定全等','兩角及其「夾邊」對應相等（Angle-Side-Angle）。'],
+    AAS:['✓ 可判定全等','兩角及其中一角的「對邊」對應相等（Angle-Angle-Side）。'],
+    RHS:['✓ 可判定全等','直角三角形，斜邊與一股對應相等（Right-Hypotenuse-Side）。'],
+    AAA:['✗ 不能保證全等','三角對應相等只保證「相似」，大小可能不同（像放大縮小）。'],
+    SSA:['✗ 不能保證全等','兩邊及「非夾角」相等，可能畫出兩個不同三角形（除非是直角 → RHS）。']
+  };
+  box.querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{
+      box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      const d=DESC[b.dataset.k];
+      const ok=d[0].startsWith('✓');
+      read.innerHTML=`<b style="color:${ok?'var(--green)':'var(--pink)'}">${b.dataset.k}：${d[0]}</b><br><span style="color:var(--chalk-dim)">${d[1]}</span>`;
+    };
+  });
+})();
+
+/* ========== 互動 2：等腰三角形 ========== */
+(function(){
+  const svg=document.getElementById('iso-svg'), range=document.getElementById('iso-range');
+  const tri=document.getElementById('iso-tri'), read=document.getElementById('iso-readout');
+  const apex=document.getElementById('iso-apex'), bl=document.getElementById('iso-bl'), br=document.getElementById('iso-br');
+  const median=document.getElementById('iso-median');
+  const Ax=200,Ay=40,L=205;
+  function upd(a){
+    const rad=a*Math.PI/180;
+    const half=L*Math.sin(rad/2), h=L*Math.cos(rad/2);
+    const bx=Ax-half, cx=Ax+half, by=Ay+h;
+    tri.setAttribute('points',`${Ax},${Ay} ${bx},${by} ${cx},${by}`);
+    median.setAttribute('x1',Ax);median.setAttribute('y1',Ay);median.setAttribute('x2',Ax);median.setAttribute('y2',by);
+    const base=((180-a)/2).toFixed(0);
+    apex.setAttribute('x',Ax); apex.textContent=a+'°';
+    bl.setAttribute('x',bx-14); bl.setAttribute('y',by+18); bl.textContent=base+'°';
+    br.setAttribute('x',cx+14); br.setAttribute('y',by+18); br.textContent=base+'°';
+    read.innerHTML=`頂角 <b>${a}°</b> ＋ 底角 <b>${base}°</b> ＋ 底角 <b>${base}°</b> = 180°${a==60?'　→ 這是正三角形！':''}`;
+  }
+  range.addEventListener('input',()=>upd(+range.value));
+  document.getElementById('iso-eq').onclick=()=>{range.value=60;upd(60);};
+  upd(+range.value);
+})();
+
+/* ========== 通用：SVG 座標換算 ========== */
+function svgPoint(svg,evt){
+  const pt=svg.createSVGPoint();
+  const t=evt.touches?evt.touches[0]:evt;
+  pt.x=t.clientX; pt.y=t.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function dragY(svg,handle,onMove,fixedX,minY,maxY){
+  let drag=false;
+  const start=e=>{drag=true;e.preventDefault();};
+  const move=e=>{if(!drag)return;const p=svgPoint(svg,e);let y=Math.max(minY,Math.min(maxY,p.y));onMove(fixedX,y);};
+  const end=()=>drag=false;
+  handle.addEventListener('pointerdown',start);
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',end);
+}
+function dragX(svg,handle,onMove,fixedY,minX,maxX){
+  let drag=false;
+  const start=e=>{drag=true;e.preventDefault();};
+  const move=e=>{if(!drag)return;const p=svgPoint(svg,e);let x=Math.max(minX,Math.min(maxX,p.x));onMove(x,fixedY);};
+  const end=()=>drag=false;
+  handle.addEventListener('pointerdown',start);
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',end);
+}
+
+/* ========== 互動 3：中垂線 ========== */
+(function(){
+  const svg=document.getElementById('pb-svg');
+  const P=document.getElementById('pb-p'), pl=document.getElementById('pb-plabel');
+  const la=document.getElementById('pb-pa'), lb=document.getElementById('pb-pb');
+  const read=document.getElementById('pb-readout');
+  const Ax=80,Ay=220,Bx=320,By=220,Mx=200;
+  function upd(x,y){
+    P.setAttribute('cx',Mx);P.setAttribute('cy',y);
+    pl.setAttribute('x',Mx+10);pl.setAttribute('y',y-4);
+    la.setAttribute('x1',Mx);la.setAttribute('y1',y);la.setAttribute('x2',Ax);la.setAttribute('y2',Ay);
+    lb.setAttribute('x1',Mx);lb.setAttribute('y1',y);lb.setAttribute('x2',Bx);lb.setAttribute('y2',By);
+    const d=(Math.hypot(Mx-Ax,y-Ay)/10).toFixed(1);
+    read.innerHTML=`PA = <b>${d}</b>　PB = <b>${d}</b>　→ 永遠相等 ✓`;
+  }
+  dragY(svg,P,upd,Mx,40,210);
+  upd(Mx,90);
+})();
+
+/* ========== 互動 4：角平分線 ========== */
+(function(){
+  const svg=document.getElementById('ab-svg');
+  const P=document.getElementById('ab-p');
+  const d1=document.getElementById('ab-d1'), d2=document.getElementById('ab-d2');
+  const read=document.getElementById('ab-readout');
+  const Ox=60,Oy=150;
+  // 上邊方向 (380,60)、下邊方向 (380,240)，平分線水平 y=150
+  const upDir={x:380-Ox,y:60-Oy}, dnDir={x:380-Ox,y:240-Oy};
+  function footDist(px,py,dir){
+    // O 到 (O+dir) 的直線，求 P 的垂足與距離
+    const len2=dir.x*dir.x+dir.y*dir.y;
+    const t=((px-Ox)*dir.x+(py-Oy)*dir.y)/len2;
+    const fx=Ox+t*dir.x, fy=Oy+t*dir.y;
+    return {fx,fy,d:Math.hypot(px-fx,py-fy)};
+  }
+  function upd(x,y){
+    P.setAttribute('cx',x);P.setAttribute('cy',150);
+    const f1=footDist(x,150,upDir), f2=footDist(x,150,dnDir);
+    d1.setAttribute('x1',x);d1.setAttribute('y1',150);d1.setAttribute('x2',f1.fx);d1.setAttribute('y2',f1.fy);
+    d2.setAttribute('x1',x);d2.setAttribute('y1',150);d2.setAttribute('x2',f2.fx);d2.setAttribute('y2',f2.fy);
+    const dd=(f1.d/10).toFixed(1);
+    read.innerHTML=`到上邊 = <b>${dd}</b>　到下邊 = <b>${dd}</b>　→ 垂直距離相等 ✓`;
+  }
+  dragX(svg,P,upd,150,110,350);
+  upd(220,150);
+})();
+
+/* ========== 互動 5：尺規作中垂線 ========== */
+(function(){
+  const steps=[
+    {el:['cn-arcA'],msg:'步驟 1／3：以 A 為圓心畫弧（半徑 > AB 一半）'},
+    {el:['cn-arcB','cn-i1','cn-i2'],msg:'步驟 2／3：以 B 為圓心用相同半徑畫弧，交出兩點'},
+    {el:['cn-line'],msg:'步驟 3／3：連接兩交點 → 完成中垂線！'}
+  ];
+  let s=0;
+  const read=document.getElementById('cn-readout');
+  const next=document.getElementById('cn-next'), reset=document.getElementById('cn-reset');
+  function render(){
+    document.querySelectorAll('#cn-svg [id^=cn-arc],#cn-svg #cn-line,#cn-svg #cn-i1,#cn-svg #cn-i2')
+      .forEach(e=>e.setAttribute('opacity','0'));
+    for(let k=0;k<s;k++)steps[k].el.forEach(id=>document.getElementById(id).setAttribute('opacity','1'));
+    read.textContent = s===0?'步驟 0／3：準備線段 AB' : steps[s-1].msg;
+    next.textContent = s>=steps.length ? '已完成 ✓' : '下一步 ▶';
+    next.disabled = s>=steps.length;
+  }
+  next.onclick=()=>{if(s<steps.length){s++;render();}};
+  reset.onclick=()=>{s=0;render();};
+  render();
+})();
+
+/* ========== 教學影片 YouTube ========== */
+(function(){
+  const slot=document.getElementById('ytSlot');
+  const url=YOUTUBE_URL && YOUTUBE_URL.trim();
+  if(!url){
+    slot.innerHTML=`<div class="yt-placeholder">
+      <div class="big">▶</div>
+      <div>教學影片 · 待提供 YouTube 網址</div>
+      <small>老師：把網址填入原始碼最上方的<br><code style="color:var(--yellow)">YOUTUBE_URL</code> 即可自動嵌入</small>
+    </div>`;
+    return;
+  }
+  const m=url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  const id=m?m[1]:'';
+  if(!id){
+    slot.innerHTML=`<div class="yt-placeholder"><div class="big">🔗</div>網址格式無法辨識<br><small>${url}</small></div>`;
+    return;
+  }
+  // 先放縮圖當「暫時的圖」，點擊才載入嵌入播放器
+  const hq=`https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+  const maxres=`https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+  const initTitle=(YOUTUBE_TITLE && YOUTUBE_TITLE.trim())||'教學影片';
+  slot.innerHTML=`<button class="yt-facade" aria-label="播放教學影片" style="background-image:url('${hq}')">
+      <span class="yt-title">${initTitle}</span>
+      <span class="yt-play"></span>
+      <span class="yt-tag">點擊播放</span>
+    </button>`;
+  const facade=slot.querySelector('.yt-facade');
+  // 縮圖升級：maxresdefault 存在就換上，不存在（回傳 120px 佔位圖或載入失敗）維持 hq
+  const probe=new Image();
+  probe.onload=()=>{ if(probe.naturalWidth>121) facade.style.backgroundImage=`url('${maxres}')`; };
+  probe.onerror=()=>{};
+  probe.src=maxres;
+  // 自動抓取影片標題（未自訂時）
+  if(!(YOUTUBE_TITLE && YOUTUBE_TITLE.trim())){
+    fetch(`https://www.youtube.com/oembed?url=https://youtu.be/${id}&format=json`)
+      .then(r=>r.ok?r.json():null)
+      .then(d=>{ if(d&&d.title){ const tl=facade.querySelector('.yt-title'); if(tl) tl.textContent=d.title; } })
+      .catch(()=>{});
+  }
+  facade.addEventListener('click',()=>{
+    slot.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1"
+      allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="教學影片"></iframe>`;
+  });
+})();
+
+/* ========== 教師 / 學生 模式切換 ========== */
+const modeToggle=document.getElementById('modeToggle');
+const modeKnob=document.getElementById('modeKnob'), modeLabel=document.getElementById('modeLabel');
+function setMode(student){
+  document.body.classList.toggle('mode-student',student);
+  document.body.classList.toggle('mode-teacher',!student);
+  modeKnob.textContent=student?'學生':'教師';
+  modeLabel.textContent=student?'學生模式':'教師模式';
+  applyModeToQuiz();
+}
+modeToggle.onclick=()=>setMode(!document.body.classList.contains('mode-student'));
+applyModeToQuiz();
+
+/* ========== 導覽列 active 標記 ========== */
+const navLinks=[...document.querySelectorAll('#topnav a')];
+const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+window.addEventListener('scroll',()=>{
+  let idx=0;
+  secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<140)idx=i;});
+  navLinks.forEach((a,i)=>a.classList.toggle('active',i===idx));
+});
+
+/* ========== 右側工具：面板開關 ========== */
+const panels={draw:document.getElementById('panel-draw'),timer:document.getElementById('panel-timer')};
+function togglePanel(name){
+  Object.entries(panels).forEach(([k,p])=>p.classList.toggle('open',k===name && !p.classList.contains('open')));
+}
+document.getElementById('btn-draw').onclick=()=>togglePanel('draw');
+document.getElementById('btn-timer').onclick=()=>togglePanel('timer');
+document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>x.closest('.tool-panel').classList.remove('open'));
+
+/* ========== 抽籤 ========== */
+(function(){
+  const list=document.getElementById('drawList'), result=document.getElementById('drawResult');
+  const unique=document.getElementById('drawUnique'), drawn=document.getElementById('drawnList');
+  list.value=Array.from({length:30},(_,i)=>'座號 '+(i+1)).join('\n');
+  let used=[];
+  function pool(){return list.value.split('\n').map(s=>s.trim()).filter(Boolean);}
+  document.getElementById('drawGo').onclick=()=>{
+    let p=pool();
+    if(unique.checked)p=p.filter(x=>!used.includes(x));
+    if(!p.length){result.textContent='抽完了！'; return;}
+    let n=0; const iv=setInterval(()=>{
+      result.textContent=p[Math.floor(Math.random()*p.length)];
+      if(++n>12){clearInterval(iv);
+        const pick=p[Math.floor(Math.random()*p.length)];
+        result.textContent='🎯 '+pick;
+        if(unique.checked){used.push(pick); drawn.textContent='已抽：'+used.join('、');}
+      }
+    },60);
+  };
+  document.getElementById('drawReset').onclick=()=>{used=[];drawn.textContent='';result.textContent='—';};
+})();
+
+/* ========== 計時器 ========== */
+(function(){
+  const disp=document.getElementById('timerDisplay');
+  const minI=document.getElementById('timerMin'), secI=document.getElementById('timerSec');
+  let total=300, remain=300, iv=null;
+  function fmt(s){const m=Math.floor(s/60),ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+  function render(){disp.textContent=fmt(remain);disp.classList.toggle('warn',remain<=10&&remain>0);}
+  function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;o.start();g.gain.setValueAtTime(.3,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+1);o.stop(a.currentTime+1);}catch(e){}}
+  function setFromInputs(){total=remain=(+minI.value||0)*60+(+secI.value||0);render();}
+  minI.onchange=secI.onchange=setFromInputs;
+  document.getElementById('timerStart').onclick=()=>{
+    if(iv)return; if(remain<=0)setFromInputs();
+    iv=setInterval(()=>{remain--;render();if(remain<=0){clearInterval(iv);iv=null;beep();disp.textContent='時間到!';}},1000);
+  };
+  document.getElementById('timerPause').onclick=()=>{clearInterval(iv);iv=null;};
+  document.getElementById('timerReset').onclick=()=>{clearInterval(iv);iv=null;remain=total;render();};
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{remain+=+b.dataset.add;total=remain;render();});
+  render();
+})();
+
+/* ========== 畫筆 ========== */
+(function(){
+  const canvas=document.getElementById('penCanvas'), ctx=canvas.getContext('2d');
+  const btn=document.getElementById('btn-pen');
+  let color='#f4f1e6', erase=false, drawing=false, last=null;
+  function resize(){const d=canvas.toDataURL();canvas.width=innerWidth;canvas.height=innerHeight;const img=new Image();img.onload=()=>ctx.drawImage(img,0,0);img.src=d;}
+  function activate(on){
+    document.body.classList.toggle('pen-active',on);
+    if(on && (canvas.width!==innerWidth||canvas.height!==innerHeight)){canvas.width=innerWidth;canvas.height=innerHeight;}
+  }
+  btn.onclick=()=>activate(!document.body.classList.contains('pen-active'));
+  document.getElementById('penClose').onclick=()=>activate(false);
+  document.getElementById('penClear').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+  document.getElementById('penErase').onclick=e=>{erase=!erase;e.target.classList.toggle('on');e.target.textContent=erase?'畫筆':'橡皮擦';};
+  document.querySelectorAll('.pen-toolbar .swatch').forEach(s=>s.onclick=()=>{
+    document.querySelectorAll('.pen-toolbar .swatch').forEach(x=>x.classList.remove('sel'));
+    s.classList.add('sel'); color=s.dataset.color; erase=false;
+    const eb=document.getElementById('penErase'); eb.classList.remove('on'); eb.textContent='橡皮擦';
+  });
+  const pos=e=>{const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY};};
+  canvas.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);});
+  canvas.addEventListener('pointermove',e=>{
+    if(!drawing)return; const p=pos(e);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.globalCompositeOperation=erase?'destination-out':'source-over';
+    ctx.strokeStyle=color; ctx.lineWidth=erase?24:3.5;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    last=p;
+  });
+  window.addEventListener('pointerup',()=>drawing=false);
+  window.addEventListener('resize',()=>{if(document.body.classList.contains('pen-active'))resize();});
+})();
+</script>
+</body>
+</html>

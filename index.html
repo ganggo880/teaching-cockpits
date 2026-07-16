@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教學駕駛艙集合</title>
+<style>
+:root{
+  --board:#26382f; --frame:#6b4a2b; --frame2:#4a3016;
+  --chalk:#f4f1e6; --chalk-dim:#cfd8cf; --yellow:#ffe08a; --pink:#ff9db0; --green:#a8e6a1; --line:rgba(244,241,230,.35);
+  --font-hand:"KaiTi","DFKai-SB","STKaiti","Comic Sans MS","Segoe Print",cursive;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--chalk); font-family:var(--font-hand); letter-spacing:.5px;
+  background:
+    radial-gradient(ellipse at 30% 20%, #32483c 0%, rgba(50,72,60,0) 55%),
+    radial-gradient(ellipse at 80% 90%, #223229 0%, rgba(34,50,41,0) 60%),
+    var(--board);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:radial-gradient(circle,#fff 1px,transparent 1.4px);background-size:4px 4px}
+.wrap{position:relative;max-width:960px;margin:0 auto;padding:48px 20px 80px}
+header{text-align:center;margin-bottom:40px}
+header .eyebrow{color:var(--yellow);letter-spacing:3px;font-size:.95rem}
+header h1{font-size:2.6rem;margin:.1em 0;text-shadow:0 0 2px rgba(255,255,255,.4)}
+header p{color:var(--chalk-dim);margin:0}
+.grid{display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{
+  display:block;text-decoration:none;color:var(--chalk);position:relative;
+  border:3px solid var(--frame);border-radius:16px;box-shadow:0 0 0 3px var(--frame2),0 10px 26px rgba(0,0,0,.4);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.15));padding:22px;transition:transform .15s,border-color .15s;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--yellow)}
+.card .subject{display:inline-block;font-size:.8rem;color:#1b2921;background:var(--yellow);border-radius:12px;padding:2px 12px;margin-bottom:12px}
+.card h2{margin:.1em 0 .3em;font-size:1.5rem;color:var(--chalk)}
+.card .desc{color:var(--chalk-dim);font-size:.95rem;line-height:1.6;margin:0 0 14px}
+.card .go{color:var(--yellow)}
+.card ul{margin:8px 0 0;padding-left:20px;color:var(--chalk-dim);font-size:.88rem;line-height:1.7}
+.card.soon{opacity:.6;border-style:dashed;cursor:default}
+.card.soon:hover{transform:none;border-color:var(--frame)}
+.card.soon .subject{background:var(--chalk-dim)}
+footer{text-align:center;color:var(--chalk-dim);font-size:.82rem;margin-top:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TEACHING COCKPITS</div>
+    <h1>教學駕駛艙集合</h1>
+    <p>用 Claude + NotebookLM 打造的互動教學頁面 · 黑板粉筆風格</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="triangle/index.html">
+      <span class="subject">國中數學</span>
+      <h2>三角形的基本性質</h2>
+      <p class="desc">全等 · 性質 · 平分線 · 尺規作圖</p>
+      <ul>
+        <li>5 大教學重點：簡報輪播＋互動視覺化＋形成性評量</li>
+        <li>浮動工具：抽籤 · 計時器 · 畫筆</li>
+        <li>教師／學生模式切換 · YouTube 教學影片</li>
+      </ul>
+      <p class="go">進入駕駛艙 →</p>
+    </a>
+
+    <div class="card soon">
+      <span class="subject">敬請期待</span>
+      <h2>下一個主題</h2>
+      <p class="desc">未來的教學駕駛艙會陸續加入這裡。</p>
+      <ul>
+        <li>每個主題一個獨立子資料夾</li>
+        <li>在此首頁新增一張卡片即可</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>由 Claude Code 打造 · 素材來源 NotebookLM</footer>
+</div>
+</body>
+</html>
